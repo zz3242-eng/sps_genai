@@ -5,7 +5,7 @@ import torch.optim as optim
 from helper_lib.data_loader import get_mnist_loader
 from helper_lib.model import get_model
 from helper_lib.trainer import train_gan
-from helper_lib.generator import generate_samples
+from helper_lib.generator import generate_gan_samples
 from helper_lib.utils import save_model
 
 device = (
@@ -34,7 +34,7 @@ trained_generator, trained_discriminator = train_gan(
     epochs=20
 )
 
-generate_samples(trained_generator, device, num_samples=10)
+generate_gan_samples(trained_generator, device, num_samples=10)
 
 save_model(trained_generator, 'generator.pth')
 print("Generator saved to generator.pth")

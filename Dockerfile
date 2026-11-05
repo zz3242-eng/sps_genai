@@ -14,6 +14,8 @@ COPY app ./app
 COPY helper_lib ./helper_lib
 COPY cnn_model.pth ./cnn_model.pth
 COPY generator.pth ./generator.pth
+COPY energy_model.pth ./energy_model.pth
+COPY diffusion_model.pth ./diffusion_model.pth
 
 EXPOSE 8000
 

@@ -23,3 +23,16 @@ def get_mnist_loader(data_dir, batch_size=128):
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
 
     return loader
+
+
+def get_cifar10_loader_normalized(data_dir, batch_size=128):
+    transform = transforms.Compose([
+        transforms.ToTensor(),
+        transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
+    ])
+
+    dataset = datasets.CIFAR10(root=data_dir, train=True, download=True, transform=transform)
+
+    loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+
+    return loader

@@ -12,6 +12,7 @@ from app.bigram_model import BigramModel
 from app.embedding_model import calculate_embedding
 from helper_lib.model import get_model
 from helper_lib.utils import load_model
+from helper_lib.trainer import langevin_dynamics
 
 app = FastAPI()
 
@@ -34,6 +35,14 @@ cnn_model.eval()
 gan_generator, _ = get_model("GAN")
 gan_generator = load_model(gan_generator, "generator.pth", device="cpu")
 gan_generator.eval()
+
+ebm_model = get_model("EBM")
+ebm_model = load_model(ebm_model, "energy_model.pth", device="cpu")
+ebm_model.eval()
+
+diffusion_model = get_model("Diffusion")
+diffusion_model = load_model(diffusion_model, "diffusion_model.pth", device="cpu")
+diffusion_model.eval()
 
 class TextGenerationRequest(BaseModel):
     start_word: str
@@ -76,6 +85,34 @@ def generate_digit(num_samples: int = 10):
     noise = torch.randn(num_samples, 100)
     with torch.no_grad():
         images = gan_generator(noise)
+
+    grid = make_grid(images, nrow=5, normalize=True)
+    ndarr = grid.mul(255).byte().permute(1, 2, 0).numpy()
+    img = Image.fromarray(ndarr)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+
+    return Response(content=buf.getvalue(), media_type="image/png")
+
+@app.post("/generate_energy_image")
+def generate_energy_image(num_samples: int = 10):
+    init_imgs = torch.rand((num_samples, 3, 32, 32)) * 2 - 1
+    images = langevin_dynamics(ebm_model, init_imgs, steps=256, step_size=10.0, noise_std=0.01)
+
+    grid = make_grid(images, nrow=5, normalize=True)
+    ndarr = grid.mul(255).byte().permute(1, 2, 0).numpy()
+    img = Image.fromarray(ndarr)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+
+    return Response(content=buf.getvalue(), media_type="image/png")
+
+@app.post("/generate_diffusion_image")
+def generate_diffusion_image(num_samples: int = 10, diffusion_steps: int = 20):
+    with torch.no_grad():
+        images = diffusion_model.generate(num_samples, diffusion_steps, device=torch.device("cpu"))
 
     grid = make_grid(images, nrow=5, normalize=True)
     ndarr = grid.mul(255).byte().permute(1, 2, 0).numpy()
