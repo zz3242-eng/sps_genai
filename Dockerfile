@@ -17,6 +17,11 @@ COPY generator.pth ./generator.pth
 COPY energy_model.pth ./energy_model.pth
 COPY diffusion_model.pth ./diffusion_model.pth
 
+# Fine-tune the Module 9 QA model at build time instead of committing the
+# ~475MB weights to git (GitHub's per-file limit is 100MB).
+COPY train_llm.py ./train_llm.py
+RUN uv run python3 train_llm.py
+
 EXPOSE 8000
 
 CMD [".venv/bin/python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

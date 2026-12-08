@@ -10,6 +10,7 @@ from torchvision.utils import make_grid
 
 from app.bigram_model import BigramModel
 from app.embedding_model import calculate_embedding
+from app.llm_model import generate_with_llm
 from helper_lib.model import get_model
 from helper_lib.utils import load_model
 from helper_lib.trainer import langevin_dynamics
@@ -58,6 +59,11 @@ def read_root():
 @app.post("/generate")
 def generate_text(request: TextGenerationRequest):
     generated_text = bigram_model.generate_text(request.start_word, request.length)
+    return {"generated_text": generated_text}
+
+@app.post("/generate_with_llm")
+def generate_llm_text(request: TextGenerationRequest):
+    generated_text = generate_with_llm(request.start_word, request.length)
     return {"generated_text": generated_text}
 
 @app.post("/embedding")

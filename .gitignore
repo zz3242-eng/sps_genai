@@ -15,3 +15,8 @@ data/
 
 # OS files
 .DS_Store
+
+# Fine-tuned LLM weights (~475MB, exceeds GitHub's 100MB file limit).
+# Regenerated at Docker build time by train_llm.py instead of being committed.
+llm_qa_model/
+_llm_train_tmp/
