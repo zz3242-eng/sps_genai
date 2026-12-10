@@ -22,6 +22,11 @@ COPY diffusion_model.pth ./diffusion_model.pth
 COPY train_llm.py ./train_llm.py
 RUN uv run python3 train_llm.py
 
+# Assignment 5 Part 1: RL post-train the QA model above (needs llm_qa_model/
+# from the previous step), same build-time-training reasoning as above.
+COPY train_rl.py ./train_rl.py
+RUN uv run python3 train_rl.py
+
 EXPOSE 8000
 
 CMD [".venv/bin/python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
